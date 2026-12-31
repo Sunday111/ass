@@ -17,10 +17,6 @@ jobs:
   linux:
     runs-on: ubuntu-latest
     env:
-      # Where yae clones dependencies (yae-support, googletest, ...) and writes
-      # its registry.json. The checked-out project supplies the ass
-      # package itself, so the code under test is what gets built.
-      YAE_REPOS: ${{ github.workspace }}/.yae-repos
       CLANG_VERSION: "22"
     steps:
       - name: Check out ass
@@ -49,19 +45,16 @@ jobs:
           sudo ./llvm.sh "$CLANG_VERSION"
           "clang++-$CLANG_VERSION" --version
 
-      # Options must precede the target: `yae run` forwards everything after the
-      # run target to the executable (argparse REMAINDER), so flags placed after
-      # it would be swallowed instead of parsed by yae.
+      - name: Create locked workspace
+        run: |
+          export YAE_DATA_DIR="$GITHUB_WORKSPACE/.yae-data"
+          echo "YAE_DATA_DIR=$YAE_DATA_DIR" >> "$GITHUB_ENV"
+          ./yae/yae workspace create "$GITHUB_WORKSPACE/ws" --project_dir "$GITHUB_WORKSPACE/project" --locked
+
       - name: Build tests
-        run: >
-          uv run --project yae yae build
-          --project_dir project
-          --cloned_repositories_dir "$YAE_REPOS"
-          AssTests
+        working-directory: ws/ass
+        run: '"$GITHUB_WORKSPACE/yae/yae" build --frozen AssTests'
 
       - name: Run tests
-        run: >
-          uv run --project yae yae run
-          --project_dir project
-          --cloned_repositories_dir "$YAE_REPOS"
-          AssTests
+        working-directory: ws/ass
+        run: '"$GITHUB_WORKSPACE/yae/yae" run --frozen AssTests'

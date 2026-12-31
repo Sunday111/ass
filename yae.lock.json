@@ -1,0 +1,31 @@
+{
+  "artifacts": {},
+  "repositories": {
+    "Sunday111/yae-support/main": {
+      "commit": "34a367a52ef8bf69cfa257d25b37198f16062145",
+      "ref": "main",
+      "url": "https://github.com/Sunday111/yae-support"
+    },
+    "fmtlib/fmt/12.2.0": {
+      "commit": "1be298e1bd68957e4cd352e1f676f00e07dcfb57",
+      "ref": "12.2.0",
+      "url": "https://github.com/fmtlib/fmt"
+    },
+    "google/benchmark/v1.9.5": {
+      "commit": "192ef10025eb2c4cdd392bc502f0c852196baa48",
+      "ref": "v1.9.5",
+      "url": "https://github.com/google/benchmark"
+    },
+    "google/googletest/v1.18.0": {
+      "commit": "063de7e9578f82b369302001269680b4b1553359",
+      "ref": "v1.18.0",
+      "url": "https://github.com/google/googletest"
+    },
+    "martinus/unordered_dense/v4.9.2": {
+      "commit": "aa9af528227ab8eb84e40191b7b862715ecad8bb",
+      "ref": "v4.9.2",
+      "url": "https://github.com/martinus/unordered_dense"
+    }
+  },
+  "version": 1
+}
