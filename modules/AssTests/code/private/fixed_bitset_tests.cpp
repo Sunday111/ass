@@ -15,7 +15,7 @@ TEST(FixedBitsetTest, GetAndSet)
     FixedBitset<bitset_capacity> fbs;
     std::bitset<bitset_capacity> sbs;
 
-    std::mt19937 gen(seed);
+    std::mt19937 gen(seed);  // NOLINT(cert-msc32-c,cert-msc51-cpp): reproducible test sequence.
     std::uniform_int_distribution<size_t> index_distribution(0, bitset_capacity - 1);
 
     // Compares standard and library bitset values and returns tur if they are the same
@@ -50,7 +50,7 @@ TEST(FixedBitsetTest, CountContinuousZeroBits)
     constexpr size_t max_bits = 202;
     constexpr size_t iterations_count = 10'000;
 
-    std::mt19937 gen(seed);
+    std::mt19937 gen(seed);  // NOLINT(cert-msc32-c,cert-msc51-cpp): reproducible test sequence.
     std::uniform_int_distribution<size_t> index_dirstribution(0, bitset_capacity - 1);
 
     for (size_t i = 0; i != iterations_count; ++i)
@@ -82,7 +82,7 @@ TEST(FixedBitsetTest, CountContinuousZeroBitsOverload)
     constexpr size_t max_bits = 202;
     constexpr size_t iterations_count = 10'000;
 
-    std::mt19937 gen(seed);
+    std::mt19937 gen(seed);  // NOLINT(cert-msc32-c,cert-msc51-cpp): reproducible test sequence.
     std::uniform_int_distribution<size_t> index_dirstribution(0, bitset_capacity - 1);
     std::uniform_int_distribution<size_t> ignored_bits_distribution(1, bitset_capacity - 1);
 

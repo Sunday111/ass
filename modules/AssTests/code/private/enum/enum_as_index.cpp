@@ -1,10 +1,11 @@
 #include "ass/enum/enum_as_index.hpp"
 
 #include <array>
+#include <cstdint>
 
 #include "gtest/gtest.h"
 
-enum class ContinuousUnsigned : unsigned
+enum class ContinuousUnsigned : std::uint8_t
 {
     A,
     B,
@@ -35,7 +36,7 @@ TEST(EnumIndexConverter, ContinuousUnsigned)
     ASSERT_EQ(CV::ConvertIndexToEnum(3), E::D);
 }
 
-enum class ContinuousSigned : int
+enum class ContinuousSigned : std::int8_t
 {
     A = -10,
     B,
@@ -66,7 +67,7 @@ TEST(EnumIndexConverter, ContinuousSigned)
     ASSERT_EQ(CV::ConvertIndexToEnum(3), E::D);
 }
 
-enum class SparseEnumeration : int
+enum class SparseEnumeration : std::int8_t
 {
     A = -22,
     B = -2,

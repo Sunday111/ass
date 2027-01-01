@@ -1,3 +1,4 @@
+#include <cstdint>
 #include <memory>
 #include <stdexcept>
 #include <type_traits>
@@ -9,7 +10,7 @@
 namespace
 {
 
-enum class Key
+enum class Key : std::uint8_t
 {
     A,
     B,
@@ -46,7 +47,7 @@ struct Value
         ++counts->constructed;
     }
 
-    Value(Value&& other) : counts(other.counts), number(other.number)
+    Value(Value&& other) noexcept(false) : counts(other.counts), number(other.number)
     {
         if (counts->moves_before_throw == 0) throw std::runtime_error("move failed");
         if (counts->moves_before_throw > 0) --counts->moves_before_throw;
@@ -118,7 +119,7 @@ TEST(EnumMapLifetime, DoesNotDefaultConstructUnusedSlots)
             throw std::runtime_error("default construction failed");
         }
         explicit NoDefaultCall(int number) : number(number) {}
-        int number;
+        int number{};
     };
     Map<NoDefaultCall> map;
     map.Emplace(Key::A, 42);
@@ -185,7 +186,7 @@ TEST(EnumMapLifetime, CopiesAndMovesOnlyOccupiedSlots)
         EXPECT_EQ(source.Get(Key::A).number, 42);
 
         Map<Value> moved(std::move(copy));
-        EXPECT_EQ(copy.Size(), 0);
+        EXPECT_EQ(copy.Size(), 0);  // NOLINT(clang-analyzer-cplusplus.Move): EnumMap guarantees an empty source.
         EXPECT_EQ(copy.begin(), copy.end());
         EXPECT_EQ(counts.live, 4);
         EXPECT_EQ(moved.Get(Key::A).number, 21);
@@ -196,7 +197,7 @@ TEST(EnumMapLifetime, CopiesAndMovesOnlyOccupiedSlots)
         EXPECT_FALSE(copy.Contains(Key::B));
         moved = std::move(copy);
         EXPECT_EQ(counts.live, 4);
-        EXPECT_EQ(copy.Size(), 0);
+        EXPECT_EQ(copy.Size(), 0);  // NOLINT(clang-analyzer-cplusplus.Move): EnumMap guarantees an empty source.
         EXPECT_EQ(moved.Get(Key::A).number, 42);
         auto& alias = moved;
         moved = alias;
@@ -271,6 +272,9 @@ TEST(EnumMapLifetime, FailedRemovalKeepsTheSlotAlive)
         using Value::Value;
         MoveOnly(const MoveOnly&) = delete;
         MoveOnly(MoveOnly&&) = default;
+        ~MoveOnly() = default;
+        MoveOnly& operator=(const MoveOnly&) = delete;
+        MoveOnly& operator=(MoveOnly&&) = delete;
     };
     Lifetimes counts;
     {
@@ -339,7 +343,7 @@ constexpr bool ConstantEvaluation()
     map.GetOrAdd(Key::C, 84);
     Map<NonDefault> copy(map);
     Map<NonDefault> moved(std::move(copy));
-    if (copy.Size() != 0) return false;
+    if (copy.Size() != 0) return false;  // NOLINT(clang-analyzer-cplusplus.Move): verify the moved-from state.
     copy = map;
     map = std::move(moved);
     auto removed = map.Remove(Key::C);
@@ -359,6 +363,8 @@ TEST(EnumMapLifetime, SupportsCopyOnlyOverAlignedValues)
         explicit CopyOnly(int number) : number(number) {}
         CopyOnly(const CopyOnly&) = default;
         CopyOnly(CopyOnly&&) = delete;
+        ~CopyOnly() = default;
+        CopyOnly& operator=(CopyOnly&&) = delete;
         CopyOnly& operator=(const CopyOnly&) = delete;
         int number;
     };

@@ -1,3 +1,5 @@
+#include <cstdint>
+
 #include "ass/enum/enum_as_index.hpp"
 #include "ass/enum_set.hpp"
 #include "gtest/gtest.h"
@@ -15,7 +17,7 @@
 namespace ass::enum_set_tests
 {
 
-enum class MyEnum
+enum class MyEnum : std::uint8_t
 {
     A,
     B,
@@ -210,14 +212,15 @@ TEST(EnumSetTests, Iteration)
 {
     constexpr std::array<MyEnum, 3> expected{MyEnum::B, MyEnum::D, MyEnum::F};
 
-    size_t next_index = 0;
-    std::array<MyEnum, 3> actual{};
-    for (const MyEnum value : MakeEnumSet(MyEnum::D, MyEnum::B, MyEnum::F))
+    constexpr auto set = MakeEnumSet(MyEnum::D, MyEnum::B, MyEnum::F);
+    auto next = set.begin();
+    for (auto value : expected)
     {
-        actual[next_index++] = value;
+        ASSERT_TRUE(next != set.end());
+        EXPECT_EQ(*next, value);
+        ++next;
     }
-
-    ASSERT_EQ(expected, actual);
+    EXPECT_TRUE(next == set.end());
 }
 
 // contains only A, C, F values
