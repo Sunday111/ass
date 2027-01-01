@@ -1,4 +1,5 @@
-#pragma once
+#ifndef ASS_TEST_HELPERS_HPP
+#define ASS_TEST_HELPERS_HPP
 
 #include <type_traits>
 
@@ -347,3 +348,5 @@ struct TypedConstant
 };
 
 }  // namespace test_helpers
+
+#endif

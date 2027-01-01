@@ -1,5 +1,6 @@
 #include <algorithm>
 #include <array>
+#include <cstdint>
 #include <memory>
 #include <random>
 #include <stdexcept>
@@ -14,7 +15,7 @@
 
 namespace enum_map_tests
 {
-enum class ContinuousEnum
+enum class ContinuousEnum : std::uint8_t
 {
     A,
     B,
@@ -29,7 +30,7 @@ enum class ContinuousEnum
     kMax
 };
 
-enum class SparseEnum
+enum class SparseEnum : std::uint8_t
 {
     A = 1,
     B = 2,
@@ -117,7 +118,7 @@ TYPED_TEST(EnumMapTest, AddRemove)
     };
 
     constexpr unsigned kSeed = 1234;
-    std::mt19937 rnd(kSeed);
+    std::mt19937 rnd(kSeed);  // NOLINT(cert-msc32-c,cert-msc51-cpp): reproducible test sequence.
 
     std::shuffle(shuffled_keys.begin(), shuffled_keys.end(), rnd);
 
@@ -196,7 +197,7 @@ TYPED_TEST(EnumMapTest, Iteration)
     };
 
     constexpr unsigned kSeed = 1234;
-    std::mt19937 rnd(kSeed);
+    std::mt19937 rnd(kSeed);  // NOLINT(cert-msc32-c,cert-msc51-cpp): reproducible test sequence.
 
     std::shuffle(shuffled_keys.begin(), shuffled_keys.end(), rnd);
 
@@ -217,7 +218,7 @@ TYPED_TEST(EnumMapTest, Iteration)
     auto converted_map_has_kv = [](const std::array<std::pair<KeyType, ValueType>, keys_count>& converted,
                                    size_t count,
                                    KeyType key,
-                                   ValueType value)
+                                   const ValueType& value)
     {
         for (size_t i = 0; i != count; ++i)
         {
@@ -370,7 +371,11 @@ TEST(EnumMap, FailedEmplacePreservesMembership)
             }
         }
 
-        Value& operator=(Value&& other)
+        ~Value() = default;
+        Value(const Value&) = delete;
+        Value(Value&&) = delete;
+        Value& operator=(const Value&) = delete;
+        Value& operator=(Value&& other) noexcept(false)
         {
             if (other.fail_assignment)
             {

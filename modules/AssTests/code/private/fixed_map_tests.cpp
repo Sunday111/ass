@@ -67,19 +67,21 @@ struct ThrowOnAssignment
     bool fail = false;
 
     ThrowOnAssignment() = default;
+    ~ThrowOnAssignment() = default;
     ThrowOnAssignment(int initial_value, bool should_fail) : value(initial_value), fail(should_fail) {}
     ThrowOnAssignment(const ThrowOnAssignment&) = default;
     ThrowOnAssignment(ThrowOnAssignment&&) = default;
 
     ThrowOnAssignment& operator=(const ThrowOnAssignment& other)
     {
+        if (this == &other) return *this;
         if (other.fail) throw std::runtime_error("assignment failed");
         value = other.value;
         fail = other.fail;
         return *this;
     }
 
-    ThrowOnAssignment& operator=(ThrowOnAssignment&& other)
+    ThrowOnAssignment& operator=(ThrowOnAssignment&& other) noexcept(false)
     {
         return *this = other;
     }
@@ -159,7 +161,7 @@ TYPED_TEST(FixedUnorderedMapTest, Full)
     constexpr size_t Capacity = Map::Capacity();
 
     constexpr unsigned seed = 42;
-    std::mt19937 rnd(seed);
+    std::mt19937 rnd(seed);  // NOLINT(cert-msc32-c,cert-msc51-cpp): reproducible test sequence.
 
     std::vector<size_t> shuffled_indices;
     for (size_t i = 0; i != Capacity; ++i)
@@ -235,7 +237,7 @@ TYPED_TEST(FixedUnorderedMapTest, Iteration)
     static constexpr size_t Capacity = Map::Capacity();
 
     constexpr unsigned seed = 42;
-    std::mt19937 rnd(seed);
+    std::mt19937 rnd(seed);  // NOLINT(cert-msc32-c,cert-msc51-cpp): reproducible test sequence.
 
     std::vector<size_t> shuffled_indices;
     for (size_t i = 0; i != Capacity; ++i)
@@ -257,7 +259,7 @@ TYPED_TEST(FixedUnorderedMapTest, Iteration)
         }
         return {r, index};
     };
-    auto converted_has_kv = [](const Converted& map, const Key key, const Value value, size_t count) -> bool
+    auto converted_has_kv = [](const Converted& map, const Key& key, const Value& value, size_t count) -> bool
     {
         for (size_t index = 0; index != count; ++index)
         {

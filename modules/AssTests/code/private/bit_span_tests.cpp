@@ -352,7 +352,7 @@ TEST(BitSpanTest, ToBitSpan)
 
     // from non const std::array and static size
     {
-        const auto bit_span = ToBitSpan<{.size = 16}>(non_const_data);
+        [[maybe_unused]] const auto bit_span = ToBitSpan<{.size = 16}>(non_const_data);
         static_assert(bit_span.HasStaticCapacity());
         static_assert(bit_span.HasStaticSize());
         static_assert(bit_span.kCanModifyData);
